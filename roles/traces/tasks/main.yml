@@ -1,0 +1,8 @@
+---
+- name: Download and unpack the traffic traces
+  import_tasks: roles/traces/tasks/install.yml
+  tags: install-traces
+
+- name: Delete the traffic traces
+  import_tasks: roles/traces/tasks/uninstall.yml
+  tags: uninstall-traces

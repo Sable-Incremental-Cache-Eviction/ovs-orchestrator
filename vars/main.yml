@@ -1,0 +1,86 @@
+---
+project:
+  name: "ovs-orchestrator"
+
+# The traffic trace locality. Sable's rulesets are the low-locality ones.
+locality_dynamic:
+  current:
+    locality: "low-locality"
+
+locality_static:
+  all:
+    - locality: "high-locality"
+    - locality: "low-locality"
+
+# The pipeline whose traffic tgen sends. scripts/run-rounds.sh overrides this per run.
+pipelines_dynamic:
+  current:
+    name: "ovn-logical-switch"
+    sub_path: "ovn/logical-switch"
+
+pipelines_static:
+  all:
+    - name: "antrea-ovs"
+      sub_path: "antrea/ovs"
+    - name: "ovn-logical-switch"
+      sub_path: "ovn/logical-switch"
+    - name: "pisces-l2l3-acl"
+      sub_path: "pisces/l2l3-acl"
+    - name: "cord-ofdpa"
+      sub_path: "cord/ofdpa"
+    - name: "openflow-ttp-l2l3-acl"
+      sub_path: "openflow-ttp/l2l3-acl"
+
+# The traffic traces and CAIDA profiles from Gigaflow's artifact (ASPLOS '25):
+# https://doi.org/10.6084/m9.figshare.28319711
+traces:
+  url: "https://ndownloader.figshare.com/files/52051892"
+  archive: "slowpath-pipelines.zip"
+  md5: "bc0d831af8cebc84700a4a0e3af0214b"
+  path: "/tmp/{{ project.name }}/pipelines-and-traffic"
+
+tgen:
+  git:
+    repo: github.com/gigaflow-vswitch/tgen.git
+    version: asplos-25
+
+  # The two NIC ports of the traffic generator: port 0 sends, port 1 receives.
+  ports:
+    - interface_name: enp6s16f0
+      pcie_id: "0000:06:10.0"
+      driver:
+        kernel: i40e
+        dpdk: uio_pci_generic
+    - interface_name: enp6s16f1
+      pcie_id: "0000:06:10.1"
+      driver:
+        kernel: i40e
+        dpdk: uio_pci_generic
+
+  params:
+    rate_limit: 100
+    time_limit: 100 # seconds
+    dpdk:
+      tx: 0
+      rx: 1
+      txq: 4
+      rxq: 4
+    pipebench:
+      path: "{{ traces.path }}/ovs-pipelines/{{ locality_dynamic.current.locality }}"
+      traffic: "{{ pipelines_dynamic.current.sub_path }}/of2/10k/ruleset.traffic"
+    caida:
+      path: "{{ traces.path }}/mini_profiles"
+      locality: "mini-caida-locality.txt"
+      timing: "mini-caida-timing.txt"
+
+    hugepages:
+      page_size: 1G
+      total_size: 2G
+
+collector:
+  tgen:
+    # tgen's output on the traffic generator
+    path: "/tmp/{{ project.name }}/tgen-{{ pipelines_dynamic.current.name }}.log"
+  # where the switch keeps the logs it fetches
+  results:
+    path: "{{ playbook_dir }}/results"

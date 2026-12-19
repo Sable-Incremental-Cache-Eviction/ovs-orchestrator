@@ -1,0 +1,9 @@
+---
+- name: Delete {{ traces.path }} and {{ traces.archive }}
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ traces.path }}"
+    - "/tmp/{{ project.name }}/{{ traces.archive }}"
+  become: true

@@ -1,0 +1,7 @@
+---
+- name: Fetch {{ collector.tgen.path }} to {{ tgen_log_dest | default(collector.results.path + '/tgen-' + pipelines_dynamic.current.name + '.log') }}
+  fetch:
+    src: "{{ collector.tgen.path }}"
+    dest: "{{ tgen_log_dest | default(collector.results.path + '/tgen-' + pipelines_dynamic.current.name + '.log') }}"
+    flat: yes
+  become: true

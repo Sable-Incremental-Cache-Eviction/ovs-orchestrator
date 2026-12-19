@@ -1,0 +1,4 @@
+[submodule "ovs"]
+	path = ovs
+	url = https://github.com/delta-vswitch/ovs.git
+	branch = kairo

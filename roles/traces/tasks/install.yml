@@ -1,0 +1,33 @@
+---
+# slowpath-pipelines.zip from Gigaflow's artifact (https://doi.org/10.6084/m9.figshare.28319711)
+# holds ovs-pipelines/ (rulesets and traffic traces) and mini_profiles/ (CAIDA locality and timing).
+- name: Install unzip
+  apt:
+    name: unzip
+    state: present
+    update_cache: yes
+  become: true
+
+- name: Create /tmp/{{ project.name }} directory
+  file:
+    path: /tmp/{{ project.name }}
+    state: directory
+  become: true
+
+- name: Download {{ traces.archive }} (206 MB)
+  get_url:
+    url: "{{ traces.url }}"
+    dest: "/tmp/{{ project.name }}/{{ traces.archive }}"
+    checksum: "md5:{{ traces.md5 }}"
+    timeout: 600
+  become: true
+
+- name: Unpack {{ traces.archive }} into {{ traces.path }} (1.1 GB)
+  shell: |
+    rm -rf slowpath-pipelines "{{ traces.path }}"
+    unzip -q "{{ traces.archive }}" -x '__MACOSX/*' '*.DS_Store'
+    mv slowpath-pipelines "{{ traces.path }}"
+  args:
+    chdir: "/tmp/{{ project.name }}"
+    creates: "{{ traces.path }}/mini_profiles/mini-caida-timing.txt"
+  become: true

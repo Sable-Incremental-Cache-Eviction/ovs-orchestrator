@@ -1,0 +1,14 @@
+*.DS_Store
+*.pyc
+__pycache__
+.idea
+.vscode
+.cursor
+
+# DPDK is cloned into deps/
+deps/*
+!deps/.gitkeep
+
+# experiment logs
+results/*
+!results/.gitkeep
