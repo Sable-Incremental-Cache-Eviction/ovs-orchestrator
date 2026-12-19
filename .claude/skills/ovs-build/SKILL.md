@@ -25,7 +25,7 @@ make show-ovs-version             # ovs-vswitchd (Open vSwitch) 2.17.90
 
 ## What the fork changes
 
-The `ovs` submodule is [delta-vswitch/ovs](https://github.com/delta-vswitch/ovs), branch `kairo`, based on OVS 2.17. The changes that matter for the measurements are in `ofproto/ofproto-dpif-upcall.c`:
+The `ovs` submodule is [Sable-Incremental-Cache-Eviction/ovs](https://github.com/Sable-Incremental-Cache-Eviction/ovs): upstream OVS master at commit `4f933301f0ed` (February 2022, version 2.17.90) plus the changes below, which its `README.rst` also lists. The ones that matter for the measurements are in `ofproto/ofproto-dpif-upcall.c` and `lib/dpif-netdev.c`:
 
 - `udpif_revalidator()` logs one line per revalidation round, from the leader revalidator thread:
   ```
@@ -35,6 +35,7 @@ The `ovs` submodule is [delta-vswitch/ovs](https://github.com/delta-vswitch/ovs)
   - `megaflows_revalidated`: entries for which `revalidate_ukey()` re-translated the flow, counted in `revalidate()`. The line is printed only when this is non-zero, so idle rounds stay silent.
   - Entries evicted are not counted. Sable's own logs report evictions.
 - The dynamic flow-limit adjustment is commented out. The limit stays at `other_config:flow-limit`, 200000 by default. The traces have 100K unique flows, so the cache never reaches the limit.
+- `dfc_processing()` in `lib/dpif-netdev.c` skips the exact-match cache (EMC) lookup, so every packet is looked up in the megaflow cache, and the megaflow hit rate in `pmd-perf-show` covers all packets.
 
 `make show-revalidation-log` prints these lines from the running switch.
 

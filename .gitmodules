@@ -1,4 +1,4 @@
 [submodule "ovs"]
 	path = ovs
-	url = https://github.com/delta-vswitch/ovs.git
-	branch = kairo
+	url = https://github.com/Sable-Incremental-Cache-Eviction/ovs.git
+	branch = main

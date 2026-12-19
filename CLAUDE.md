@@ -23,7 +23,7 @@ Inputs: Sable's update rulesets (`../sable/rulesets/updates`, set by `RULESETS_D
 
 ```
 ovs-orchestrator/
-├── ovs/                            # Submodule: OVS 2.17 fork (delta-vswitch/ovs, branch kairo)
+├── ovs/                            # Submodule: OVS 2.17 fork (Sable-Incremental-Cache-Eviction/ovs)
 ├── deps/                           # DPDK clone (gitignored except .gitkeep)
 ├── roles/tgen/, roles/traces/      # Ansible roles for the traffic generator
 ├── scripts/                        # install-dependencies, run-rounds, run-all, summarize-results

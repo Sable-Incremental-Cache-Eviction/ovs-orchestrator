@@ -8,13 +8,13 @@ The repository contains:
 - Ansible playbooks that install and run the traffic generator on a second machine;
 - scripts that run the experiments and collect their logs.
 
-OVS is a fork of OVS 2.17 ([delta-vswitch/ovs](https://github.com/delta-vswitch/ovs), branch `kairo`), included as the `ovs/` submodule. It adds one log line per revalidation round:
+OVS is our fork of OVS 2.17, [Sable-Incremental-Cache-Eviction/ovs](https://github.com/Sable-Incremental-Cache-Eviction/ovs), included as the `ovs/` submodule; its README lists the changes. It adds one log line per revalidation round:
 
 ```
 OVS Revalidation: flows=96262, megaflows_revalidated=96262, duration=303ms, flow_limit=200000
 ```
 
-`duration` covers a complete round: dumping the datapath flows, revalidating them against the updated rules, and deleting the stale ones. `flows` is the number of datapath flows, and `megaflows_revalidated` is the number of entries that were revalidated. The fork also disables OVS's automatic resizing of the flow limit.
+`duration` covers a complete round: dumping the datapath flows, revalidating them against the updated rules, and deleting the stale ones. `flows` is the number of datapath flows, and `megaflows_revalidated` is the number of entries that were revalidated. The fork also disables OVS's automatic resizing of the flow limit, and skips the exact-match cache, so every packet is looked up in the megaflow cache.
 
 ## How an experiment works
 
@@ -278,7 +278,7 @@ To plot the results, copy the `ovs-vswitchd-*` and `ovs-pmd-*` logs into ggplots
 
 ```
 ovs-orchestrator/
-├── ovs/                            # Submodule: OVS 2.17 fork with revalidation logging (delta-vswitch/ovs, branch kairo)
+├── ovs/                            # Submodule: OVS 2.17 fork with revalidation logging (Sable-Incremental-Cache-Eviction/ovs)
 ├── deps/                           # DPDK is cloned here (make get-dpdk)
 ├── roles/
 │   ├── tgen/                       # Install, start and stop tgen; fetch its log
