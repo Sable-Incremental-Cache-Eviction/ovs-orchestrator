@@ -57,7 +57,7 @@ slowpath-pipelines/
 | Key | Default | Meaning |
 |---|---|---|
 | `rate_limit` | 100 | `--rate-limit` passed to tgen |
-| `time_limit` | 100 | seconds of traffic; the update rounds must finish within it |
+| `time_limit` | 300 | seconds of traffic; the cache fill (`FILL_SLEEP`, 120 s) and the four rounds (20 s each) must fit within it |
 | `dpdk.tx`, `dpdk.rx` | 0, 1 | which port sends and which receives |
 | `dpdk.txq`, `dpdk.rxq` | 4, 4 | queues per port |
 | `hugepages` | 1G pages, 2G total | reserved by `start-tgen`, freed by `stop-tgen` |

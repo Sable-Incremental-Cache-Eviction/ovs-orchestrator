@@ -59,7 +59,7 @@ tgen:
 
   params:
     rate_limit: 100
-    time_limit: 100 # seconds
+    time_limit: 300 # seconds; covers the cache fill and the update rounds
     dpdk:
       tx: 0
       rx: 1

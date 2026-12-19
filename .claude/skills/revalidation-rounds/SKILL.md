@@ -28,7 +28,7 @@ description: Run the OVS revalidation experiments (base ruleset, traffic, add/de
 1. `make resetup-ovs-with-dpdk`: stop OVS, delete its log, clear the database, start it with `dpdk-init=true`, `max-idle=600000`, `max-revalidator=2000`, one PMD core (`pmd-cpu-mask=0x01`), one handler and one revalidator thread, PMD performance metrics, and bridge `test-br-0` (netdev datapath, `fail-mode=secure`) with DPDK ports `p1` and `p2`.
 2. `make install-base-ruleset`: `ovs-ofctl add-flows test-br-0 base_ruleset.ovs`.
 3. `make run-tgen` in the background, in its own process group (`setsid`). Its Ansible output goes to `results/ansible-tgen-<config>-<pattern>.log`.
-4. Sleep `FILL_SLEEP` (300 s) while the traffic fills the cache, then log the datapath flow count (`ovs-appctl upcall/show`).
+4. Sleep `FILL_SLEEP` (120 s) while the traffic fills the cache, then log the datapath flow count (`ovs-appctl upcall/show`).
 5. For each word in `ROUNDS` (default `add delete add delete`):
    - `add`: `make install-addition-ruleset` (`ovs-ofctl add-flows ... add_ruleset.ovs`)
    - `delete`: `make install-deletion-ruleset` (`ovs-ofctl --strict del-flows ... - < delete_ruleset.ovs`)
@@ -37,7 +37,7 @@ description: Run the OVS revalidation experiments (base ruleset, traffic, add/de
 6. Copy the vswitchd log to `results/ovs-vswitchd-<config>-<pattern>.log`. This happens before tgen stops, so that nothing pushes the revalidation lines out of the last 12 lines.
 7. Wait for tgen, fetch its log to `results/tgen-<config>-<pattern>.log`, and save `ovs-appctl dpif-netdev/pmd-perf-show` to `results/ovs-pmd-<config>-<pattern>.log`.
 
-tgen sends for `tgen.params.time_limit` (100 s), so with the default sleeps the traffic has stopped before the first round, and the script logs that once. The cache entries stay because `max-idle` is 600 s: keep `FILL_SLEEP` plus the rounds (300 + 4 × 20 s by default) well under 10 minutes, or entries expire before the rounds. For traffic during the rounds, raise `time_limit` above `FILL_SLEEP` + 4 × `ROUND_SLEEP` plus tgen's start-up time. On exit or error, a trap stops tgen. An experiment takes about 7 minutes; `make run-all` about 2.5 hours.
+tgen sends for `tgen.params.time_limit` (300 s). The cache fills within about a minute of the traffic starting, and with the default sleeps the four rounds end about 120 + 4 × 20 = 200 s after `run-tgen` starts, so the traffic keeps running through all of them and the cache refills between rounds. `FILL_SLEEP` counts from the start of `run-tgen`, which first spends some seconds on hugepages and port binding. If you raise the sleeps, keep `time_limit` above `FILL_SLEEP` + 4 × `ROUND_SLEEP` plus that start-up time; the script warns when tgen finishes before a round. After the rounds the script waits for tgen to finish, so an experiment takes about 6 minutes and `make run-all` about 2 hours. On exit or error, a trap stops tgen.
 
 `make run-all` loops `run-rounds.sh` over `CONFIGS` (default `cord-ofdpa pisces-l2l3-acl ovn-logical-switch antrea-ovs`) and `PATTERNS` (default `security pruning recovery elasticity telemetry`), then stops OVS and prints the summary.
 

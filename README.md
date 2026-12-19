@@ -191,16 +191,16 @@ Run one experiment:
 make run-rounds config=cord-ofdpa update_pattern=pruning
 ```
 
-An experiment takes about 7 minutes and runs the steps in [How an experiment works](#how-an-experiment-works):
+An experiment takes about 6 minutes and runs the steps in [How an experiment works](#how-an-experiment-works):
 
 1. Restart OVS with a clean database and log: one PMD core, one handler thread and one revalidator thread, cache entries kept for up to 10 minutes.
 2. Install `base_ruleset.ovs`: the whole ruleset without the update rules.
-3. Start tgen in the background. tgen sends the pipeline's low-locality traffic for 100 seconds.
-4. Sleep 5 minutes while the traffic fills the megaflow cache.
-5. Apply the four update rounds (add, delete, add, delete) and sleep 20 seconds after each one.
+3. Start tgen in the background. tgen sends the pipeline's low-locality traffic for 5 minutes.
+4. Sleep 2 minutes while the traffic fills the megaflow cache.
+5. While the traffic keeps running, apply the four update rounds (add, delete, add, delete) and sleep 20 seconds after each one.
 6. Save the OVS log, wait for tgen to finish, and save the PMD statistics and tgen's output.
 
-Run every pipeline and update pattern of Sable's end-to-end evaluation, 20 experiments (about 2.5 hours):
+Run every pipeline and update pattern of Sable's end-to-end evaluation, 20 experiments (about 2 hours):
 
 ```sh
 make run-all
@@ -217,10 +217,10 @@ The scripts read these environment variables:
 | Variable | Default | Meaning |
 |---|---|---|
 | `ROUNDS` | `add delete add delete` | the update rounds, in order |
-| `FILL_SLEEP` | `300` | seconds between starting the traffic and the first round |
+| `FILL_SLEEP` | `120` | seconds between starting the traffic and the first round |
 | `ROUND_SLEEP` | `20` | seconds to sleep after each round, the last included |
 
-The traffic runs for `tgen.params.time_limit` seconds (100 by default, in `vars/main.yml`), so with the default sleeps it stops before the first round. The cache entries stay, because OVS keeps idle entries for 10 minutes (`max-idle`); keep `FILL_SLEEP` plus the rounds well under that. If a round logs no revalidation within `ROUND_SLEEP`, the script prints a warning.
+The traffic runs for `tgen.params.time_limit` seconds (300 by default, in `vars/main.yml`). With the default sleeps the rounds finish about 200 seconds after the traffic starts, so the traffic runs through all of them. If you raise `FILL_SLEEP` or `ROUND_SLEEP`, keep `time_limit` above `FILL_SLEEP` + 4 × `ROUND_SLEEP` plus tgen's start-up time; the script warns when tgen finishes before a round. It also warns when a round logs no revalidation within `ROUND_SLEEP`.
 
 ## 9. Read the results
 

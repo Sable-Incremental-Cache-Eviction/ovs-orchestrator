@@ -24,10 +24,11 @@
 #   1. restart OVS on the switch with a clean database and log
 #   2. install the pattern's base ruleset
 #   3. start the pipeline's traffic on the traffic generator, in the background (tgen
-#      sends for tgen.params.time_limit seconds), and sleep FILL_SLEEP seconds so that
-#      the megaflow cache fills
-#   4. apply the update rounds (default: add, delete, add, delete) and sleep ROUND_SLEEP
-#      seconds after each one, the last included, so that OVS logs its revalidation.
+#      sends for tgen.params.time_limit seconds, 300 by default), and sleep FILL_SLEEP
+#      seconds so that the megaflow cache fills
+#   4. while the traffic keeps running, apply the update rounds (default: add, delete,
+#      add, delete) and sleep ROUND_SLEEP seconds after each one, the last included,
+#      so that OVS logs its revalidation.
 #      add installs add_ruleset.ovs; delete removes the rules in delete_ruleset.ovs, which
 #      are the same rules, so the rounds start with add.
 #   5. save the vswitchd log, wait for tgen to finish, then save the PMD statistics,
@@ -48,7 +49,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 RULESETS_DIR=${RULESETS_DIR:-$(cd "$ROOT/.." && pwd)/sable/rulesets/updates}
 RESULTS_DIR=${RESULTS_DIR:-$ROOT/results}
 ROUNDS=${ROUNDS:-"add delete add delete"}
-FILL_SLEEP=${FILL_SLEEP:-300}
+FILL_SLEEP=${FILL_SLEEP:-120}
 ROUND_SLEEP=${ROUND_SLEEP:-20}
 VSWITCHD_LOG=${VSWITCHD_LOG:-/usr/local/var/log/openvswitch/ovs-vswitchd.log}
 
@@ -114,7 +115,7 @@ for update in $ROUNDS; do
     esac
     if [[ -z ${traffic_stopped:-} ]] && ! kill -0 "$tgen_pid" 2>/dev/null; then
         traffic_stopped=1
-        log "tgen has finished; the remaining rounds run on the cached entries (max-idle is 600 s)"
+        log "warning: tgen finished before round $round; raise tgen.params.time_limit in vars/main.yml"
     fi
     before=$(count_revalidations)
     log "round $round: $update"
