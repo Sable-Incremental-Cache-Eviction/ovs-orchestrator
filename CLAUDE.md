@@ -4,7 +4,7 @@ This file provides guidance to coding agents (claude, codex, opencode, etc.) whe
 
 ## What this repository is
 
-The harness that measures OVS's revalidation time after OpenFlow rule updates, the iterative-revalidation baseline in Sable's evaluation. It runs on two machines: the **switch** runs OVS (the `ovs/` submodule, an OVS 2.17 fork that logs `OVS Revalidation: ... duration=...ms` per revalidation round), the Makefile, the scripts and Ansible; the **traffic generator** runs Gigaflow's tgen, driven over Ansible. See [README.md](README.md) for the full procedure.
+The harness that measures OVS's revalidation time after Openflow rule updates, the iterative-revalidation baseline in Sable's evaluation. It runs on two machines: the **switch** runs OVS (the `ovs/` submodule, an OVS 2.17 fork that logs `OVS Revalidation: ... duration=...ms` per revalidation round), the Makefile, the scripts and Ansible; the **traffic generator** runs Gigaflow's tgen, driven over Ansible. See [README.md](README.md) for the full procedure.
 
 Inputs: Sable's update rulesets (`../sable/rulesets/updates`, set by `RULESETS_DIR`) and the traffic traces from Gigaflow's artifact on figshare (https://doi.org/10.6084/m9.figshare.28319711, `slowpath-pipelines.zip`). Outputs: `results/ovs-vswitchd-<config>-<pattern>.log` and `results/ovs-pmd-<config>-<pattern>.log`, which ggplots reads from its `data/ovs/`.
 

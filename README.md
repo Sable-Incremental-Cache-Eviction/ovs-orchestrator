@@ -1,6 +1,6 @@
 # ovs-orchestrator
 
-This repository measures how long Open vSwitch (OVS) takes to revalidate its megaflow cache after OpenFlow rule updates. These times are the iterative-revalidation baseline in the evaluation of [Sable](https://github.com/Sable-Incremental-Cache-Eviction/sable). Each experiment installs a pipeline's ruleset in OVS, fills the megaflow cache with traffic from a traffic generator, applies rounds of rule additions and deletions, and saves the OVS logs that [ggplots](https://github.com/Sable-Incremental-Cache-Eviction/ggplots) reads.
+This repository measures how long Open vSwitch (OVS) takes to revalidate its megaflow cache after Openflow rule updates. These times are the iterative-revalidation baseline in the evaluation of [Sable](https://github.com/Sable-Incremental-Cache-Eviction/sable). Each experiment installs a pipeline's ruleset in OVS, fills the megaflow cache with traffic from a traffic generator, applies rounds of rule additions and deletions, and saves the OVS logs that [ggplots](https://github.com/Sable-Incremental-Cache-Eviction/ggplots) reads.
 
 The repository contains:
 
@@ -256,7 +256,7 @@ To plot the results, copy the `ovs-vswitchd-*` and `ovs-pmd-*` logs into ggplots
 | Target | What it does |
 |---|---|
 | `make show-revalidation-log` | print the `OVS Revalidation` lines of the running switch |
-| `make count-flows` | count the OpenFlow rules installed in the bridge |
+| `make count-flows` | count the Openflow rules installed in the bridge |
 | `make show-datapath-flow-count` | print the number of datapath flows (the cache entries) |
 | `make show-pmd-performance` | print the PMD statistics |
 | `make run-tgen config=<config>` | send one pipeline's traffic, without updates |

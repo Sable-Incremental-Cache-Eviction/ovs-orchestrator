@@ -86,7 +86,7 @@ run_make resetup-ovs-with-dpdk
 
 log "installing $updates/base_ruleset.ovs"
 run_make install-base-ruleset config="$config" update_pattern="$pattern"
-log "OpenFlow rules installed: $(run_make -s count-flows)"
+log "Openflow rules installed: $(run_make -s count-flows)"
 
 log "starting traffic on the traffic generator"
 # in its own process group, so that stopping it also stops ansible-playbook
