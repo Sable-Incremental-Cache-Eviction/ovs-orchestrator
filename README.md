@@ -71,12 +71,24 @@ The rules that OVS installs come from Sable. For each pipeline and update patter
 
 They are written to `sable/rulesets/updates/<pipeline>/<update_pattern>/`. The Makefile reads them from `../sable/rulesets/updates`; set `RULESETS_DIR` to read them from elsewhere.
 
+## Tested environment
+
+We ran the experiments on the following two machines.
+
+| Component | Switch | Traffic generator |
+|---|---|---|
+| CPU | Intel Xeon Gold 6530, 32 CPU cores (2 sockets × 16 cores) | Intel Xeon Gold 6530, 32 CPU cores (2 sockets × 16 cores) |
+| Memory | 128 GB | 128 GB |
+| NIC | Intel Ethernet Controller XL710 for 40GbE QSFP+, two ports (`i40e`) | Intel Ethernet Controller XL710 for 40GbE QSFP+, two ports (`i40e`) |
+| OS | Ubuntu 22.04.5 LTS, Linux 5.15 | Ubuntu 22.04.5 LTS, Linux 5.15 |
+| Software | OVS 2.17.90 (the `ovs/` submodule), DPDK 21.11, GCC 11.4.0 | tgen (`asplos-25`), DPDK 21.11, GCC 11.4.0 |
+
 ## Requirements
 
 - Two x86-64 machines running Ubuntu 22.04:
   - the **switch**, which runs OVS, the Makefile, the scripts and Ansible;
   - the **traffic generator**, which runs tgen.
-- Two DPDK-capable NIC ports on each machine, cabled back to back: traffic generator port 0 to switch port `p1`, and switch port `p2` to traffic generator port 1. The configuration in this repository uses Intel ports with the `i40e` driver.
+- Two DPDK-capable NIC ports on each machine, cabled back to back: traffic generator port 0 to switch port `p1`, and switch port `p2` to traffic generator port 1. The configuration in this repository uses Intel XL710 ports with the `i40e` driver.
 - Root access on both machines, and SSH access from the switch to the traffic generator.
 - Internet access on both machines, to download packages, DPDK, tgen and the traces.
 - At least 5 GB of free disk space on each machine.
